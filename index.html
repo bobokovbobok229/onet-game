@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ONET Emoji</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body{
+    margin:0;
+    background:#59464b;
+    font-family:Arial,sans-serif;
+    color:white;
+}
+
+.app{
+    width:100%;
+    max-width:520px;
+    min-height:100vh;
+    margin:auto;
+    padding:10px;
+}
+
+#menu{
+    text-align:center;
+    padding-top:55px;
+}
+
+.logo{
+    font-size:58px;
+    font-weight:900;
+}
+
+.subtitle{
+    opacity:.7;
+    margin:10px;
+}
+
+.menuCoins{
+    font-size:22px;
+    margin:25px;
+}
+
+.menuBtn{
+    display:block;
+    width:90%;
+    max-width:360px;
+    margin:14px auto;
+    padding:17px;
+    border:0;
+    border-radius:17px;
+    background:#ef5d89;
+    color:white;
+    font-size:19px;
+    font-weight:bold;
+    box-shadow:0 5px #b63c62;
+}
+
+.top{
+    display:grid;
+    grid-template-columns:52px 1fr 1fr 52px;
+    gap:7px;
+    align-items:center;
+}
+
+.topBtn{
+    width:52px;
+    height:60px;
+    border:0;
+    border-radius:16px;
+    background:#3b292d;
+    color:white;
+    font-size:38px;
+}
+
+.box{
+    height:70px;
+    border-radius:17px;
+    background:#3b292d;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+.clock{
+    font-size:22px;
+}
+
+.timer{
+    font-size:22px;
+    font-weight:bold;
+}
+
+.level{
+    font-size:20px;
+    font-weight:bold;
+}
+
+.theme{
+    font-size:10px;
+    opacity:.7;
+}
+
+.progress{
+    height:24px;
+    background:#322225;
+    border-radius:20px;
+    margin:10px 35px;
+    position:relative;
+    overflow:hidden;
+}
+
+.progressFill{
+    height:100%;
+    width:0;
+    background:#ffd027;
+    border-radius:20px;
+    transition:.3s;
+}
+
+.stars{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+}
+
+.star{
+    color:#302325;
+    font-size:17px;
+}
+
+.star.active{
+    color:#ffe33c;
+}
+
+.coins{
+    text-align:center;
+    font-size:17px;
+    font-weight:bold;
+    margin:5px;
+}
+
+.gameArea{
+    position:relative;
+    width:100%;
+}
+
+#game{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:5px;
+    padding:5px;
+    z-index:2;
+}
+
+#canvas{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:10;
+    pointer-events:none;
+}
+
+.tile{
+    aspect-ratio:1;
+    background:#f8f4ed;
+    border-radius:11px;
+    box-shadow:0 4px 0 #cbc3b8;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:clamp(22px,7vw,39px);
+    user-select:none;
+    position:relative;
+    z-index:3;
+    transition:.15s;
+}
+
+.tile.selected{
+    transform:scale(1.07);
+    box-shadow:
+        0 0 0 4px #70ff48,
+        0 4px 0 #cbc3b8;
+}
+
+.tile.hint{
+    animation:hint .4s infinite alternate;
+}
+
+@keyframes hint{
+    from{transform:scale(1)}
+    to{transform:scale(1.1)}
+}
+
+.tile.remove{
+    animation:remove .25s forwards;
+}
+
+@keyframes remove{
+    to{
+        opacity:0;
+        transform:scale(.1);
+    }
+}
+
+.bottom{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:12px;
+}
+
+.tool{
+    height:100px;
+    border:0;
+    border-radius:20px;
+    background:#ef5d89;
+    color:white;
+    box-shadow:0 5px #b63c62;
+    font-size:35px;
+    font-weight:bold;
+}
+
+.toolName{
+    display:block;
+    font-size:13px;
+    margin-top:4px;
+}
+
+.toolPrice{
+    display:block;
+    font-size:10px;
+    margin-top:3px;
+}
+
+#levels{
+    display:none;
+    text-align:center;
+}
+
+.levelGrid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:7px;
+    margin:20px 0;
+}
+
+.levelBtn{
+    padding:13px 2px;
+    border:0;
+    border-radius:12px;
+    background:#777;
+    color:white;
+    font-weight:bold;
+}
+
+.levelBtn.open{
+    background:#ef5d89;
+}
+
+.levelBtn.current{
+    background:#ffd027;
+    color:#332426;
+}
+
+.modalBg{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.7);
+    z-index:100;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.modal{
+    background:#f7f3eb;
+    color:#332427;
+    width:100%;
+    max-width:350px;
+    padding:25px;
+    border-radius:24px;
+    text-align:center;
+}
+
+.modal button{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:14px;
+    background:#ef5d89;
+    color:white;
+    font-weight:bold;
+    margin-top:8px;
+}
+
+#toast{
+    position:fixed;
+    left:50%;
+    bottom:120px;
+    transform:translateX(-50%);
+    background:#24191c;
+    padding:12px 18px;
+    border-radius:14px;
+    opacity:0;
+    z-index:200;
+    transition:.2s;
+    white-space:nowrap;
+}
+
+#toast.show{
+    opacity:1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div id="menu">
+
+    <div class="logo">✨ ONET</div>
+
+    <div class="subtitle">
+        EMOJI CONNECT PUZZLE
+    </div>
+
+    <div class="menuCoins">
+        🪙 <span id="menuCoins">100</span>
+    </div>
+
+    <button class="menuBtn" onclick="startGame()">
+        ▶️ ОЙНАУ
+    </button>
+
+    <button class="menuBtn" onclick="showLevels()">
+        📊 ДЕҢГЕЙЛЕР
+    </button>
+
+    <button class="menuBtn" onclick="resetGame()">
+        🔄 СБРОС
+    </button>
+
+</div>
+
+
+<div id="levels">
+
+    <h2>📊 ДЕҢГЕЙЛЕР</h2>
+
+    <div>
+        🪙 <span id="levelCoins">100</span>
+    </div>
+
+    <div id="levelGrid" class="levelGrid"></div>
+
+    <button class="menuBtn" onclick="showMenu()">
+        ← АРТҚА
+    </button>
+
+</div>
+
+
+<div id="gameScreen" style="display:none">
+
+    <div class="top">
+
+        <button class="topBtn" onclick="showMenu()">‹</button>
+
+        <div class="box">
+            <div class="clock">◷</div>
+            <div class="timer" id="timer">06:00</div>
+        </div>
+
+        <div class="box">
+            <div class="level">
+                LEVEL <span id="levelNumber">1</span>
+            </div>
+
+            <div class="theme" id="theme">
+                🍭 Сладости
+            </div>
+        </div>
+
+        <button class="topBtn" onclick="restart()">↻</button>
+
+    </div>
+
+
+    <div class="progress">
+
+        <div
+            class="progressFill"
+            id="progressFill">
+        </div>
+
+        <div class="stars">
+            <span class="star" id="star1">★</span>
+            <span class="star" id="star2">★</span>
+            <span class="star" id="star3">★</span>
+        </div>
+
+    </div>
+
+
+    <div class="coins">
+        🪙 <span id="coins">100</span>
+    </div>
+
+
+    <div class="gameArea">
+
+        <canvas id="canvas"></canvas>
+
+        <div id="game"></div>
+
+    </div>
+
+
+    <div class="bottom">
+
+        <button class="tool" onclick="shuffleBoard()">
+            🔀
+            <span class="toolName">Shuffle</span>
+            <span class="toolPrice">15 🪙</span>
+        </button>
+
+        <button class="tool" onclick="moreTime()">
+            ⏰
+            <span class="toolName">+60 SEC</span>
+            <span class="toolPrice">20 🪙</span>
+        </button>
+
+        <button class="tool" onclick="hint()">
+            💡
+            <span class="toolName">Подсказка</span>
+            <span class="toolPrice">10 🪙</span>
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<div id="modalBg" class="modalBg">
+
+    <div class="modal">
+
+        <h2 id="modalTitle"></h2>
+
+        <p id="modalText"></p>
+
+        <button id="modalButton"></button>
+
+        <button onclick="closeModal()">
+            🏠 МЕНЮ
+        </button>
+
+    </div>
+
+</div>
+
+
+<div id="toast"></div>
+
+
+<script>
+
+const ROWS = 10;
+const COLS = 6;
+const MAX_LEVEL = 50;
+
+
+/* =========================
+   ТАҚЫРЫПТАР
+========================= */
+
+const THEMES = [
+
+{
+name:"🍭 Сладости",
+items:[
+"🍩","🍪","🍰","🧁","🍫","🍬",
+"🍭","🍮","🍨","🍦","🎂","🍡",
+"🥧","🍫","🍬","🍩"
+]
+},
+
+{
+name:"🍎 Жемістер",
+items:[
+"🍎","🍏","🍐","🍊","🍋","🍌",
+"🍉","🍇","🍓","🍒","🍑","🥭",
+"🍍","🥝","🥥","🫐"
+]
+},
+
+{
+name:"🥕 Көкөністер",
+items:[
+"🥕","🍅","🥒","🍆","🌽","🥬",
+"🧄","🧅","🥔","🫑","🌶️","🫛",
+"🥦","🍄","🫚","🥑"
+]
+},
+
+{
+name:"🍕 Тамақ",
+items:[
+"🍕","🍔","🍟","🌭","🌮","🌯",
+"🍿","🥨","🍣","🍜","🍙","🥟",
+"🍗","🍤","🥪","🍛"
+]
+},
+
+{
+name:"🐶 Жануарлар",
+items:[
+"🐶","🐱","🐭","🐹","🐰","🦊",
+"🐻","🐼","🐨","🐯","🦁","🐮",
+"🐷","🐸","🐵","🐧"
+]
+},
+
+{
+name:"🚗 Көлік",
+items:[
+"🚗","🚕","🚙","🚌","🚎","🏎️",
+"🚓","🚑","🚒","🚚","🚜","🏍️",
+"🚲","✈️","🚁","🚀"
+]
+},
+
+{
+name:"⚽ Спорт",
+items:[
+"⚽","🏀","🏈","⚾","🎾","🏐",
+"🏆","🥇","🥊","🥋","🏓","🏸",
+"⛳","🎯","🎳","⛸️"
+]
+},
+
+{
+name:"🚀 Космос",
+items:[
+"🚀","🛸","🌍","🌎","🌕","🌙",
+"⭐","🌟","☀️","🪐","🌌","☄️",
+"👽","🛰️","🌑","🌞"
+]
+},
+
+{
+name:"🌊 Мұхит",
+items:[
+"🐳","🐋","🐬","🦈","🐠","🐟",
+"🐡","🦀","🦑","🐙","🦐","🐚",
+"🌊","🪼","🦭","🐢"
+]
+},
+
+{
+name:"🎮 Ойын",
+items:[
+"🎮","🕹️","👾","🎲","🎯","🏆",
+"💎","🔥","⚡","💥","❤️","💜",
+"💙","💚","⭐","🌟"
+]
+}
+
+];
+
+
+/* =========================
+   VARIABLES
+========================= */
+
+let level =
+Number(localStorage.getItem("onetLevel")) || 1;
+
+let coins =
+Number(localStorage.getItem("onetCoins"));
+
+if(!Number.isFinite(coins)){
+    coins = 100;
+}
+
+let board = [];
+
+let selected = null;
+
+let running = false;
+
+let timerInterval = null;
+
+let timeLeft = 360;
+
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const game =
+document.getElementById("game");
+
+const canvas =
+document.getElementById("canvas");
+
+const ctx =
+canvas.getContext("2d");
+
+
+/* =========================
+   SAVE
+========================= */
+
+function save(){
+
+    localStorage.setItem(
+        "onetLevel",
+        level
+    );
+
+    localStorage.setItem(
+        "onetCoins",
+        coins
+    );
+
+}
+
+
+/* =========================
+   COINS
+========================= */
+
+function updateCoins(){
+
+    document.getElementById(
+        "coins"
+    ).textContent = coins;
+
+    document.getElementById(
+        "menuCoins"
+    ).textContent = coins;
+
+    document.getElementById(
+        "levelCoins"
+    ).textContent = coins;
+
+}
+
+
+/* =========================
+   THEME
+========================= */
+
+function getTheme(){
+
+    const index =
+        Math.floor((level - 1) / 5);
+
+    return THEMES[
+        index % THEMES.length
+    ];
+
+}
+
+
+/* =========================
+   MENU
+========================= */
+
+function showMenu(){
+
+    stopTimer();
+
+    running = false;
+
+    document.getElementById(
+        "menu"
+    ).style.display = "block";
+
+    document.getElementById(
+        "levels"
+    ).style.display = "none";
+
+    document.getElementById(
+        "gameScreen"
+    ).style.display = "none";
+
+    updateCoins();
+
+}
+
+
+function startGame(){
+
+    document.getElementById(
+        "menu"
+    ).style.display = "none";
+
+    document.getElementById(
+        "levels"
+    ).style.display = "none";
+
+    document.getElementById(
+        "gameScreen"
+    ).style.display = "block";
+
+    loadLevel();
+
+}
+
+
+/* =========================
+   LEVEL MENU
+========================= */
+
+function showLevels(){
+
+    stopTimer();
+
+    running = false;
+
+    document.getElementById(
+        "menu"
+    ).style.display = "none";
+
+    document.getElementById(
+        "gameScreen"
+    ).style.display = "none";
+
+    document.getElementById(
+        "levels"
+    ).style.display = "block";
+
+    renderLevels();
+
+}
+
+
+function renderLevels(){
+
+    const grid =
+        document.getElementById(
+            "levelGrid"
+        );
+
+    grid.innerHTML = "";
+
+    for(let i=1;i<=MAX_LEVEL;i++){
+
+        const b =
+            document.createElement("button");
+
+        b.className = "levelBtn";
+
+        if(i <= level)
+            b.classList.add("open");
+
+        if(i === level)
+            b.classList.add("current");
+
+        if(i <= level){
+
+            b.textContent =
+                i === level
+                ? "⭐ " + i
+                : "✓ " + i;
+
+            b.onclick = () => {
+
+                level = i;
+
+                save();
+
+                startGame();
+
+            };
+
+        }else{
+
+            b.textContent =
+                "🔒 " + i;
+
+            b.onclick = () => {
+
+                toast(
+                    "🔒 Алдымен алдыңғы деңгейді өт!"
+                );
+
+            };
+
+        }
+
+        grid.appendChild(b);
+
+    }
+
+}
+
+
+/* =========================
+   LOAD LEVEL
+========================= */
+
+function loadLevel(){
+
+    stopTimer();
+
+    running = true;
+
+    selected = null;
+
+    timeLeft =
+        Math.max(
+            120,
+            360 - (level - 1) * 6
+        );
+
+    document.getElementById(
+        "levelNumber"
+    ).textContent = level;
+
+    document.getElementById(
+        "theme"
+    ).textContent =
+        getTheme().name;
+
+    updateTimer();
+
+    createBoard();
+
+    updateProgress();
+
+    startTimer();
+
+}
+
+
+/* =========================
+   CREATE BOARD
+========================= */
+
+function createBoard(){
+
+    board =
+        Array.from(
+            {length:ROWS},
+            () => Array(COLS).fill(null)
+        );
+
+    let values = [];
+
+    const items =
+        getTheme().items;
+
+    for(let i=0;i<30;i++){
+
+        const emoji =
+            items[
+                i % items.length
+            ];
+
+        values.push(emoji);
+        values.push(emoji);
+
+    }
+
+    shuffle(values);
+
+    let k = 0;
+
+    for(let r=0;r<ROWS;r++){
+
+        for(let c=0;c<COLS;c++){
+
+            board[r][c] =
+                values[k++];
+
+        }
+
+    }
+
+    renderBoard();
+
+}
+
+
+/* =========================
+   RENDER BOARD
+========================= */
+
+function renderBoard(){
+
+    game.innerHTML = "";
+
+    for(let r=0;r<ROWS;r++){
+
+        for(let c=0;c<COLS;c++){
+
+            const tile =
+                document.createElement("div");
+
+            tile.className = "tile";
+
+            const value =
+                board[r][c];
+
+            if(value){
+
+                tile.textContent = value;
+
+                tile.dataset.row = r;
+                tile.dataset.col = c;
+
+                tile.onclick = () =>
+                    clickTile(
+                        r,
+                        c,
+                        tile
+                    );
+
+            }else{
+
+                tile.style.visibility =
+                    "hidden";
+
+            }
+
+            game.appendChild(tile);
+
+        }
+
+    }
+
+    setTimeout(
+        resizeCanvas,
+        20
+    );
+
+}
+
+
+/* =========================
+   CLICK TILE
+========================= */
+
+function clickTile(
+    r,
+    c,
+    tile
+){
+
+    if(!running)
+        return;
+
+    if(!board[r][c])
+        return;
+
+
+    if(!selected){
+
+        selected = {
+            r:r,
+            c:c,
+            element:tile
+        };
+
+        tile.classList.add(
+            "selected"
+        );
+
+        return;
+
+    }
+
+
+    if(
+        selected.r === r &&
+        selected.c === c
+    ){
+
+        tile.classList.remove(
+            "selected"
+        );
+
+        selected = null;
+
+        return;
+
+    }
+
+
+    if(
+        board[selected.r][selected.c]
+        !==
+        board[r][c]
+    ){
+
+        selected.element.classList.remove(
+            "selected"
+        );
+
+        selected = {
+            r:r,
+            c:c,
+            element:tile
+        };
+
+        tile.classList.add(
+            "selected"
+        );
+
+        return;
+
+    }
+
+
+    const path =
+        findPath(
+            selected.r,
+            selected.c,
+            r,
+            c
+        );
+
+
+    if(path){
+
+        drawPath(path);
+
+        const first =
+            selected;
+
+        setTimeout(() => {
+
+            removePair(
+                first.r,
+                first.c,
+                r,
+                c,
+                first.element,
+                tile
+            );
+
+        },280);
+
+    }else{
+
+        toast(
+            "🚫 Бұл жолмен қосылмайды!"
+        );
+
+        selected.element.classList.remove(
+            "selected"
+        );
+
+        selected = null;
+
+    }
+
+}
+
+
+/* ==================================================
+   IMPORTANT:
+   INSIDE FUNCTION
+   ҚАТЕ ОСЫ ЖЕРДЕ ТҮЗЕТІЛДІ
+================================================== */
+
+function inside(r,c,H,W){
+
+    return (
+        r >= 0 &&
+        r < H &&
+        c >= 0 &&
+        c < W
+    );
+
+}
+
+
+/* ==================================================
+   PATH FINDER
+
+   Ең көбі 2 бұрылыс.
+
+   Сыртқы бос жол да бар.
+
+   Мысалы:
+
+       |──😍
+       |
+       |
+       |
+       |──😍
+
+================================================== */
+
+function findPath(
+    r1,
+    c1,
+    r2,
+    c2
+){
+
+    const H =
+        ROWS + 2;
+
+    const W =
+        COLS + 2;
+
+
+    const start = {
+        r:r1 + 1,
+        c:c1 + 1
+    };
+
+
+    const end = {
+        r:r2 + 1,
+        c:c2 + 1
+    };
+
+
+    const dirs = [
+        [-1,0],
+        [1,0],
+        [0,-1],
+        [0,1]
+    ];
+
+
+    const queue = [];
+
+    const visited =
+        new Set();
+
+
+    for(
+        let d=0;
+        d<4;
+        d++
+    ){
+
+        const nr =
+            start.r +
+            dirs[d][0];
+
+        const nc =
+            start.c +
+            dirs[d][1];
+
+
+        if(
+            !inside(
+                nr,
+                nc,
+                H,
+                W
+            )
+        )
+            continue;
+
+
+        if(
+            !isFree(
+                nr,
+                nc,
+                r1,
+                c1,
+                r2,
+                c2
+            )
+        )
+            continue;
+
+
+        const state = {
+
+            r:nr,
+
+            c:nc,
+
+            dir:d,
+
+            turns:0,
+
+            path:[
+                start,
+                {
+                    r:nr,
+                    c:nc
+                }
+            ]
+
+        };
+
+
+        queue.push(state);
+
+        visited.add(
+            `${nr},${nc},${d},0`
+        );
+
+    }
+
+
+    while(queue.length){
+
+        const cur =
+            queue.shift();
+
+
+        if(
+            cur.r === end.r &&
+            cur.c === end.c
+        ){
+
+            return cur.path;
+
+        }
+
+
+        for(
+            let nd=0;
+            nd<4;
+            nd++
+        ){
+
+            const nr =
+                cur.r +
+                dirs[nd][0];
+
+            const nc =
+                cur.c +
+                dirs[nd][1];
+
+
+            if(
+                !inside(
+                    nr,
+                    nc,
+                    H,
+                    W
+                )
+            )
+                continue;
+
+
+            let turns =
+                cur.turns;
+
+
+            if(nd !== cur.dir){
+
+                turns++;
+
+            }
+
+
+            if(turns > 2)
+                continue;
+
+
+            if(
+                !isFree(
+                    nr,
+                    nc,
+                    r1,
+                    c1,
+                    r2,
+                    c2
+                )
+            )
+                continue;
+
+
+            const id =
+                `${nr},${nc},${nd},${turns}`;
+
+
+            if(
+                visited.has(id)
+            )
+                continue;
+
+
+            visited.add(id);
+
+
+            queue.push({
+
+                r:nr,
+
+                c:nc,
+
+                dir:nd,
+
+                turns:turns,
+
+                path:[
+                    ...cur.path,
+                    {
+                        r:nr,
+                        c:nc
+                    }
+                ]
+
+            });
+
+        }
+
+    }
+
+
+    return null;
+
+}
+
+
+/* =========================
+   IS FREE
+========================= */
+
+function isFree(
+    r,
+    c,
+    r1,
+    c1,
+    r2,
+    c2
+){
+
+    /* Сыртқы аймақ */
+
+    if(
+        r === 0 ||
+        c === 0 ||
+        r === ROWS + 1 ||
+        c === COLS + 1
+    ){
+
+        return true;
+
+    }
+
+
+    const br =
+        r - 1;
+
+    const bc =
+        c - 1;
+
+
+    /* Таңдалған екі карточка */
+
+    if(
+        (
+            br === r1 &&
+            bc === c1
+        ) ||
+        (
+            br === r2 &&
+            bc === c2
+        )
+    ){
+
+        return true;
+
+    }
+
+
+    return board[br][bc] === null;
+
+}
+
+
+/* =========================
+   RESIZE CANVAS
+========================= */
+
+function resizeCanvas(){
+
+    const area =
+        document.querySelector(
+            ".gameArea"
+        );
+
+    if(!area)
+        return;
+
+
+    canvas.width =
+        area.clientWidth;
+
+    canvas.height =
+        area.clientHeight;
+
+}
+
+
+/* =========================
+   DRAW PATH
+========================= */
+
+function drawPath(path){
+
+    resizeCanvas();
+
+    clearCanvas();
+
+
+    if(
+        !path ||
+        path.length < 2
+    )
+        return;
+
+
+    const gameRect =
+        game.getBoundingClientRect();
+
+
+    const cellW =
+        gameRect.width /
+        COLS;
+
+
+    const cellH =
+        gameRect.height /
+        ROWS;
+
+
+    function getPoint(
+        p,
+        index
+    ){
+
+        /* Сыртқы сол */
+
+        if(p.c === 0){
+
+            return {
+                x:3,
+                y:(p.r - .5) * cellH
+            };
+
+        }
+
+
+        /* Сыртқы оң */
+
+        if(p.c === COLS + 1){
+
+            return {
+                x:gameRect.width - 3,
+                y:(p.r - .5) * cellH
+            };
+
+        }
+
+
+        /* Сыртқы жоғары */
+
+        if(p.r === 0){
+
+            return {
+                x:(p.c - .5) * cellW,
+                y:3
+            };
+
+        }
+
+
+        /* Сыртқы төмен */
+
+        if(p.r === ROWS + 1){
+
+            return {
+                x:(p.c - .5) * cellW,
+                y:gameRect.height - 3
+            };
+
+        }
+
+
+        let x =
+            (p.c - .5) *
+            cellW;
+
+        let y =
+            (p.r - .5) *
+            cellH;
+
+
+        const prev =
+            path[index - 1];
+
+
+        if(prev){
+
+            /*
+               Оңға жүргенде
+               карточканың сол шеті
+            */
+
+            if(prev.c < p.c){
+
+                x =
+                    (p.c - 1) *
+                    cellW;
+
+            }
+
+            /*
+               Солға жүргенде
+               карточканың оң шеті
+            */
+
+            else if(prev.c > p.c){
+
+                x =
+                    p.c *
+                    cellW;
+
+            }
+
+            /*
+               Төмен жүргенде
+               карточканың жоғарғы шеті
+            */
+
+            else if(prev.r < p.r){
+
+                y =
+                    (p.r - 1) *
+                    cellH;
+
+            }
+
+            /*
+               Жоғары жүргенде
+               карточканың төменгі шеті
+            */
+
+            else if(prev.r > p.r){
+
+                y =
+                    p.r *
+                    cellH;
+
+            }
+
+        }
+
+
+        return {
+            x:x,
+            y:y
+        };
+
+    }
+
+
+    ctx.beginPath();
+
+
+    for(
+        let i=0;
+        i<path.length;
+        i++
+    ){
+
+        const pos =
+            getPoint(
+                path[i],
+                i
+            );
+
+
+        if(i === 0){
+
+            ctx.moveTo(
+                pos.x,
+                pos.y
+            );
+
+        }else{
+
+            ctx.lineTo(
+                pos.x,
+                pos.y
+            );
+
+        }
+
+    }
+
+
+    ctx.strokeStyle =
+        "#ffe52b";
+
+    ctx.lineWidth = 6;
+
+    ctx.lineCap =
+        "round";
+
+    ctx.lineJoin =
+        "round";
+
+    ctx.shadowColor =
+        "#ffd000";
+
+    ctx.shadowBlur = 14;
+
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+}
+
+
+/* =========================
+   CLEAR CANVAS
+========================= */
+
+function clearCanvas(){
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+}
+
+
+/* =========================
+   REMOVE PAIR
+========================= */
+
+function removePair(
+    r1,
+    c1,
+    r2,
+    c2,
+    e1,
+    e2
+){
+
+    e1.classList.add(
+        "remove"
+    );
+
+    e2.classList.add(
+        "remove"
+    );
+
+
+    board[r1][c1] =
+        null;
+
+    board[r2][c2] =
+        null;
+
+
+    selected = null;
+
+
+    setTimeout(() => {
+
+        clearCanvas();
+
+        renderBoard();
+
+        updateProgress();
+
+        checkWin();
+
+    },250);
+
+}
+
+
+/* =========================
+   PROGRESS
+========================= */
+
+function updateProgress(){
+
+    let left = 0;
+
+
+    for(let r=0;r<ROWS;r++){
+
+        for(let c=0;c<COLS;c++){
+
+            if(board[r][c])
+                left++;
+
+        }
+
+    }
+
+
+    const removed =
+        ROWS * COLS - left;
+
+
+    const percent =
+        removed /
+        (ROWS * COLS) *
+        100;
+
+
+    document.getElementById(
+        "progressFill"
+    ).style.width =
+        percent + "%";
+
+
+    document.getElementById(
+        "star1"
+    ).classList.toggle(
+        "active",
+        percent >= 33
+    );
+
+
+    document.getElementById(
+        "star2"
+    ).classList.toggle(
+        "active",
+        percent >= 66
+    );
+
+
+    document.getElementById(
+        "star3"
+    ).classList.toggle(
+        "active",
+        percent >= 99
+    );
+
+}
+
+
+/* =========================
+   CHECK WIN
+========================= */
+
+function checkWin(){
+
+    let left = 0;
+
+
+    for(let r=0;r<ROWS;r++){
+
+        for(let c=0;c<COLS;c++){
+
+            if(board[r][c])
+                left++;
+
+        }
+
+    }
+
+
+    if(left > 0)
+        return;
+
+
+    stopTimer();
+
+    running = false;
+
+
+    const reward =
+        20 + level * 3;
+
+
+    coins += reward;
+
+
+    if(level < MAX_LEVEL){
+
+        level++;
+
+    }
+
+
+    save();
+
+    updateCoins();
+
+
+    showModal(
+        "🎉 LEVEL COMPLETE!",
+        "Жеңіс! +" +
+        reward +
+        " 🪙",
+        "➡️ КЕЛЕСІ LEVEL",
+        () => {
+            loadLevel();
+        }
+    );
+
+}
+
+
+/* =========================
+   TIMER
+========================= */
+
+function startTimer(){
+
+    stopTimer();
+
+
+    timerInterval =
+        setInterval(() => {
+
+            if(!running)
+                return;
+
+
+            timeLeft--;
+
+            updateTimer();
+
+
+            if(timeLeft <= 0){
+
+                stopTimer();
+
+                running = false;
+
+
+                showModal(
+                    "⏰ УАҚЫТ БІТТІ!",
+                    "Бұл деңгейді қайта ойна.",
+                    "🔄 ҚАЙТА ОЙНА",
+                    restart
+                );
+
+            }
+
+        },1000);
+
+}
+
+
+function stopTimer(){
+
+    if(timerInterval){
+
+        clearInterval(
+            timerInterval
+        );
+
+        timerInterval = null;
+
+    }
+
+}
+
+
+function updateTimer(){
+
+    const m =
+        Math.floor(
+            timeLeft / 60
+        );
+
+
+    const s =
+        timeLeft % 60;
+
+
+    document.getElementById(
+        "timer"
+    ).textContent =
+        String(m).padStart(2,"0")
+        + ":"
+        +
+        String(s).padStart(2,"0");
+
+}
+
+
+/* =========================
+   HINT
+========================= */
+
+function hint(){
+
+    if(!running)
+        return;
+
+
+    if(coins < 10){
+
+        toast(
+            "❌ Монета жеткіліксіз!"
+        );
+
+        return;
+
+    }
+
+
+    const pair =
+        findPair();
+
+
+    if(!pair){
+
+        toast(
+            "🤔 Қосылатын жұп жоқ!"
+        );
+
+        return;
+
+    }
+
+
+    coins -= 10;
+
+    save();
+
+    updateCoins();
+
+
+    pair.a.classList.add(
+        "hint"
+    );
+
+    pair.b.classList.add(
+        "hint"
+    );
+
+
+    setTimeout(() => {
+
+        pair.a.classList.remove(
+            "hint"
+        );
+
+        pair.b.classList.remove(
+            "hint"
+        );
+
+    },1800);
+
+}
+
+
+/* =========================
+   FIND PAIR
+========================= */
+
+function findPair(){
+
+    for(let r1=0;r1<ROWS;r1++){
+
+        for(let c1=0;c1<COLS;c1++){
+
+            if(!board[r1][c1])
+                continue;
+
+
+            for(let r2=0;r2<ROWS;r2++){
+
+                for(let c2=0;c2<COLS;c2++){
+
+                    if(
+                        r1 === r2 &&
+                        c1 === c2
+                    )
+                        continue;
+
+
+                    if(!board[r2][c2])
+                        continue;
+
+
+                    if(
+                        board[r1][c1]
+                        !==
+                        board[r2][c2]
+                    )
+                        continue;
+
+
+                    const path =
+                        findPath(
+                            r1,
+                            c1,
+                            r2,
+                            c2
+                        );
+
+
+                    if(path){
+
+                        const a =
+                            game.querySelector(
+                                `.tile[data-row="${r1}"][data-col="${c1}"]`
+                            );
+
+
+                        const b =
+                            game.querySelector(
+                                `.tile[data-row="${r2}"][data-col="${c2}"]`
+                            );
+
+
+                        if(a && b){
+
+                            return {
+                                a:a,
+                                b:b
+                            };
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+
+    return null;
+
+}
+
+
+/* =========================
+   SHUFFLE
+========================= */
+
+function shuffleBoard(){
+
+    if(!running)
+        return;
+
+
+    if(coins < 15){
+
+        toast(
+            "❌ Монета жеткіліксіз!"
+        );
+
+        return;
+
+    }
+
+
+    const values = [];
+
+
+    for(let r=0;r<ROWS;r++){
+
+        for(let c=0;c<COLS;c++){
+
+            if(board[r][c]){
+
+                values.push(
+                    board[r][c]
+                );
+
+            }
+
+        }
+
+    }
+
+
+    shuffle(values);
+
+
+    let k = 0;
+
+
+    for(let r=0;r<ROWS;r++){
+
+        for(let c=0;c<COLS;c++){
+
+            if(board[r][c]){
+
+                board[r][c] =
+                    values[k++];
+
+            }
+
+        }
+
+    }
+
+
+    coins -= 15;
+
+    save();
+
+    updateCoins();
+
+    selected = null;
+
+    clearCanvas();
+
+    renderBoard();
+
+    toast(
+        "🔀 Араласты!"
+    );
+
+}
+
+
+/* =========================
+   MORE TIME
+========================= */
+
+function moreTime(){
+
+    if(!running)
+        return;
+
+
+    if(coins < 20){
+
+        toast(
+            "❌ Монета жеткіліксіз!"
+        );
+
+        return;
+
+    }
+
+
+    coins -= 20;
+
+    timeLeft += 60;
+
+    save();
+
+    updateCoins();
+
+    updateTimer();
+
+    toast(
+        "⏰ +60 секунд!"
+    );
+
+}
+
+
+/* =========================
+   RESTART
+========================= */
+
+function restart(){
+
+    closeModal();
+
+    loadLevel();
+
+}
+
+
+/* =========================
+   MODAL
+========================= */
+
+function showModal(
+    title,
+    text,
+    button,
+    action
+){
+
+    document.getElementById(
+        "modalTitle"
+    ).textContent =
+        title;
+
+
+    document.getElementById(
+        "modalText"
+    ).textContent =
+        text;
+
+
+    const btn =
+        document.getElementById(
+            "modalButton"
+        );
+
+
+    btn.textContent =
+        button;
+
+
+    document.getElementById(
+        "modalBg"
+    ).style.display =
+        "flex";
+
+
+    btn.onclick = () => {
+
+        closeModal();
+
+        if(action)
+            action();
+
+    };
+
+}
+
+
+function closeModal(){
+
+    document.getElementById(
+        "modalBg"
+    ).style.display =
+        "none";
+
+}
+
+
+/* =========================
+   TOAST
+========================= */
+
+let toastTimer;
+
+
+function toast(text){
+
+    const t =
+        document.getElementById(
+            "toast"
+        );
+
+
+    t.textContent =
+        text;
+
+
+    t.classList.add(
+        "show"
+    );
+
+
+    clearTimeout(
+        toastTimer
+    );
+
+
+    toastTimer =
+        setTimeout(() => {
+
+            t.classList.remove(
+                "show"
+            );
+
+        },1800);
+
+}
+
+
+/* =========================
+   RESET
+========================= */
+
+function resetGame(){
+
+    if(
+        !confirm(
+            "Барлық прогресс өшірілсін бе?"
+        )
+    )
+        return;
+
+
+    level = 1;
+
+    coins = 100;
+
+    save();
+
+    updateCoins();
+
+    toast(
+        "✅ Прогресс өшірілді!"
+    );
+
+}
+
+
+/* =========================
+   SHUFFLE ARRAY
+========================= */
+
+function shuffle(arr){
+
+    for(
+        let i=arr.length-1;
+        i>0;
+        i--
+    ){
+
+        const j =
+            Math.floor(
+                Math.random() *
+                (i+1)
+            );
+
+
+        [
+            arr[i],
+            arr[j]
+        ] =
+        [
+            arr[j],
+            arr[i]
+        ];
+
+    }
+
+}
+
+
+/* =========================
+   RESIZE
+========================= */
+
+window.addEventListener(
+    "resize",
+    () => {
+        resizeCanvas();
+    }
+);
+
+
+/* =========================
+   START
+========================= */
+
+updateCoins();
+
+showMenu();
+
+</script>
+
+</body>
+</html>
